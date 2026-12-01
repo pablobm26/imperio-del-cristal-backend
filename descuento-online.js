@@ -61,6 +61,7 @@ const ETIQUETA = 'Descuento compra online';
  * Las mismas fechas están en tienda_web/lib/promos.ts (el aviso y el contador): cambiarlas juntas.
  */
 const BLACK_FRIDAY = {
+  nombre: 'Black Friday',
   inicio: Date.UTC(2026, 10, 27, 4, 0, 0),
   fin: Date.UTC(2026, 10, 29, 3, 59, 59),
   percent: 20,
@@ -70,8 +71,26 @@ const BLACK_FRIDAY = {
   tier: 'BLACKFRIDAY',
 };
 
+/**
+ * "Feliz inicio de la Navidad 2026" (pedido del dueño el 2026-12-01): SOLO el 1 de diciembre, de
+ * 12:00 a. m. a 11:59:59 p. m. hora de Venezuela. Misma regla que Black Friday: 20% desde $10, el 10%
+ * desde $30 en pausa, Cashea sin descuento. Mismas fechas en tienda_web/lib/promos.ts.
+ */
+const INICIO_NAVIDAD = {
+  nombre: 'Feliz inicio de la Navidad 2026',
+  inicio: Date.UTC(2026, 11, 1, 4, 0, 0),
+  fin: Date.UTC(2026, 11, 2, 3, 59, 59),
+  percent: 20,
+  minimo: 10,
+  excluye: ['cashea'],
+  etiqueta: 'Descuento Inicio de Navidad',
+  tier: 'NAVIDAD1DIC',
+};
+
+const PROMOS = [BLACK_FRIDAY, INICIO_NAVIDAD];
+
 function promoActiva(ahora = Date.now()) {
-  return ahora >= BLACK_FRIDAY.inicio && ahora <= BLACK_FRIDAY.fin ? BLACK_FRIDAY : null;
+  return PROMOS.find((p) => ahora >= p.inicio && ahora <= p.fin) || null;
 }
 
 /**
@@ -97,7 +116,7 @@ function configPublica(ahora = Date.now()) {
     minimo: general.minimo,
     // Durante la promo el 10% normal está en pausa: `normal` va en null para que nadie lo aplique.
     normal: promo ? null : { percent: porcentajeDescuentoOnline(), minimo: minimoDescuentoOnline() },
-    promo: promo ? { nombre: 'Black Friday', etiqueta: promo.etiqueta, excluye: promo.excluye, fin: new Date(promo.fin).toISOString() } : null,
+    promo: promo ? { nombre: promo.nombre, etiqueta: promo.etiqueta, excluye: promo.excluye, fin: new Date(promo.fin).toISOString() } : null,
   };
 }
 
