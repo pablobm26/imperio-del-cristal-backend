@@ -5726,5 +5726,16 @@ app.get('/api/admin/print/vista-previa', requireAdminRole('admin'), requierePerm
   res.json({ texto: previsualizarRecibo(pedido, config), anchoPapel: config.anchoPapel });
 });
 
+// Fotos 2-4 desde el panel de PLADE: solas cada 7 días y con botón en /admin (ver plade-fotos-extra.js).
+require('./plade-fotos-extra').montar(app, {
+  requireAdminRole,
+  permisoExtra: requierePermiso('productos'),
+  loadProducts,
+  loadDetails,
+  saveDetails,
+  esVisible: (p) => soloCategoriasActivas([p]).length > 0,
+  dataDir: DATA_DIR,
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Inventory backend listening on port ${PORT}`));
